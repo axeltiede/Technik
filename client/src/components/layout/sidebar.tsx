@@ -1,15 +1,20 @@
 import { authService } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { Calendar, Users, BarChart3, Settings, LogOut } from "lucide-react";
+import { Calendar, Users, BarChart3, Settings, LogOut, MessageCircle } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 interface SidebarProps {
   user: any;
 }
 
 export function Sidebar({ user }: SidebarProps) {
+  const [location] = useLocation();
+  
   const handleLogout = () => {
     authService.logout();
   };
+
+  const isActive = (path: string) => location === path;
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col">
@@ -32,25 +37,72 @@ export function Sidebar({ user }: SidebarProps) {
         </div>
         
         <nav className="flex-1 px-4 pb-4 space-y-2">
-          <button className="bg-primary text-primary-foreground group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md">
-            <Calendar className="mr-3 w-4 h-4" />
-            Veranstaltungen
-          </button>
+          <Link href="/events">
+            <button 
+              className={`${
+                isActive('/events') 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              } group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+            >
+              <Calendar className="mr-3 w-4 h-4" />
+              Veranstaltungen
+            </button>
+          </Link>
+
+          <Link href="/chat">
+            <button 
+              className={`${
+                isActive('/chat') 
+                  ? 'bg-primary text-primary-foreground' 
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              } group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+            >
+              <MessageCircle className="mr-3 w-4 h-4" />
+              Team Chat
+            </button>
+          </Link>
           
           {user.role === 'admin' && (
             <>
-              <button className="text-muted-foreground hover:bg-muted hover:text-foreground group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors">
-                <Users className="mr-3 w-4 h-4" />
-                Benutzer
-              </button>
-              <button className="text-muted-foreground hover:bg-muted hover:text-foreground group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors">
-                <BarChart3 className="mr-3 w-4 h-4" />
-                Berichte
-              </button>
-              <button className="text-muted-foreground hover:bg-muted hover:text-foreground group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors">
-                <Settings className="mr-3 w-4 h-4" />
-                Einstellungen
-              </button>
+              <Link href="/users">
+                <button 
+                  className={`${
+                    isActive('/users') 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  } group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+                >
+                  <Users className="mr-3 w-4 h-4" />
+                  Benutzer
+                </button>
+              </Link>
+              
+              <Link href="/reports">
+                <button 
+                  className={`${
+                    isActive('/reports') 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  } group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+                >
+                  <BarChart3 className="mr-3 w-4 h-4" />
+                  Berichte
+                </button>
+              </Link>
+              
+              <Link href="/settings">
+                <button 
+                  className={`${
+                    isActive('/settings') 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  } group flex items-center w-full px-3 py-2 text-sm font-medium rounded-md transition-colors`}
+                >
+                  <Settings className="mr-3 w-4 h-4" />
+                  Einstellungen
+                </button>
+              </Link>
             </>
           )}
         </nav>

@@ -1,8 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertEventSchema, insertTaskSchema } from "@shared/schema";
+import { sendMessageSchema, type ChatMessage } from "@shared/chat-schema";
 import { z } from "zod";
+import { randomUUID } from "crypto";
 
 const loginSchema = z.object({
   username: z.string(),
@@ -18,7 +21,11 @@ const eventWithTasksSchema = insertEventSchema.extend({
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Simple session storage for demo purposes
-  const sessions = new Map<string, { userId: string; expires: Date }>();
+  const sessions = new Map<string, { userId: string, expires: Date }>();
+  
+  // Chat storage
+  const chatMessages: ChatMessage[] = [];
+  const chatClients = new Map<WebSocket, { userId: string, username: string }>();
 
   // Middleware to check authentication
   const requireAuth = (req: any, res: any, next: any) => {
@@ -214,6 +221,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Chat routes
+  app.get('/api/chat/messages', requireAuth, (req, res) => {
+    try {
+      // Return last 50 messages
+      const recentMessages = chatMessages.slice(-50);
+      res.json(recentMessages);
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to fetch chat messages' });
+    }
+  });
+
   const httpServer = createServer(app);
+  
+  // WebSocket server for chat
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws, req) => {
+    console.log('WebSocket connection established');
+    
+    ws.on('message', async (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        if (message.type === 'auth') {
+          // Authenticate WebSocket connection
+          const session = sessions.get(message.sessionId);
+          if (session && session.expires > new Date()) {
+            const user = await storage.getUser(session.userId);
+            if (user) {
+              chatClients.set(ws, { 
+                userId: user.id, 
+                username: user.name 
+              });
+              ws.send(JSON.stringify({ type: 'auth', success: true }));
+            }
+          } else {
+            ws.send(JSON.stringify({ type: 'auth', success: false }));
+            ws.close();
+          }
+        } else if (message.type === 'message') {
+          const clientInfo = chatClients.get(ws);
+          if (!clientInfo) {
+            ws.send(JSON.stringify({ type: 'error', message: 'Not authenticated' }));
+            return;
+          }
+          
+          // Validate message
+          const validatedMessage = sendMessageSchema.parse(message.data);
+          const user = await storage.getUser(clientInfo.userId);
+          if (!user) return;
+          
+          // Create chat message
+          const chatMessage: ChatMessage = {
+            id: randomUUID(),
+            userId: user.id,
+            username: user.name,
+            userInitials: user.initials,
+            message: validatedMessage.message,
+            timestamp: new Date()
+          };
+          
+          // Store message
+          chatMessages.push(chatMessage);
+          
+          // Keep only last 100 messages in memory
+          if (chatMessages.length > 100) {
+            chatMessages.splice(0, chatMessages.length - 100);
+          }
+          
+          // Broadcast to all connected clients
+          const broadcastMessage = JSON.stringify({
+            type: 'message',
+            data: chatMessage
+          });
+          
+          chatClients.forEach((_, client) => {
+            if (client.readyState === WebSocket.OPEN) {
+              client.send(broadcastMessage);
+            }
+          });
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+        ws.send(JSON.stringify({ type: 'error', message: 'Invalid message format' }));
+      }
+    });
+    
+    ws.on('close', () => {
+      chatClients.delete(ws);
+      console.log('WebSocket connection closed');
+    });
+    
+    ws.on('error', (error) => {
+      console.error('WebSocket error:', error);
+      chatClients.delete(ws);
+    });
+  });
+  
   return httpServer;
 }

@@ -6,6 +6,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useState, useEffect } from "react";
 import { authService, type AuthState } from "./lib/auth";
 import EventsPage from "@/pages/events";
+import UsersPage from "@/pages/users";
+import ReportsPage from "@/pages/reports";
+import SettingsPage from "@/pages/settings";
+import ChatPage from "@/pages/chat";
 import NotFound from "@/pages/not-found";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -110,6 +114,10 @@ function Router() {
     <Switch>
       <Route path="/" component={() => <Redirect to="/events" />} />
       <Route path="/events" component={EventsPage} />
+      <Route path="/users" component={UsersPage} />
+      <Route path="/reports" component={ReportsPage} />
+      <Route path="/settings" component={SettingsPage} />
+      <Route path="/chat" component={ChatPage} />
       <Route component={NotFound} />
     </Switch>
   );

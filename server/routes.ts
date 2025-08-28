@@ -226,13 +226,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { name, email, password, role, username } = req.body;
       
+      console.log('Creating user with data:', { name, email, role, username });
+      
       if (!name || !email || !password || !username) {
+        console.log('Missing required fields:', { name: !!name, email: !!email, password: !!password, username: !!username });
         return res.status(400).json({ message: 'Missing required fields' });
       }
 
       // Check if user already exists
       const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
+        console.log('User already exists:', username);
         return res.status(400).json({ message: 'Benutzer existiert bereits' });
       }
 
@@ -251,6 +255,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         initials
       });
 
+      console.log('User created successfully:', newUser.id);
+
       res.status(201).json({
         id: newUser.id,
         name: newUser.name,
@@ -259,7 +265,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: newUser.role
       });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to create user' });
+      console.error('Error creating user:', error);
+      res.status(500).json({ message: 'Failed to create user', error: error.message });
     }
   });
 

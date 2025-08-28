@@ -69,10 +69,11 @@ export default function UsersPage() {
         role: "viewer"
       });
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error('User creation error:', error);
       toast({
         title: "Fehler",
-        description: "Benutzer konnte nicht erstellt werden.",
+        description: error?.message || "Benutzer konnte nicht erstellt werden.",
         variant: "destructive"
       });
     }

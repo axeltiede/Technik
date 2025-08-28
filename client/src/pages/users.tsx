@@ -35,16 +35,8 @@ export default function UsersPage() {
   
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
-    queryFn: async () => {
-      const response = await fetch('/api/users', {
-        headers: {
-          'Authorization': `Bearer ${authService.getSessionId()}`
-        }
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch users');
-      }
-      return response.json();
+    meta: {
+      headers: authService.getAuthHeaders()
     }
   });
 
@@ -55,15 +47,12 @@ export default function UsersPage() {
 
   const createUserMutation = useMutation({
     mutationFn: async (userData: typeof newUser) => {
-      return apiRequest('/api/users', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: userData.name,
-          email: userData.email,
-          password: userData.password,
-          role: userData.role,
-          username: userData.email.split('@')[0]
-        })
+      return apiRequest('/api/users', 'POST', {
+        name: userData.name,
+        email: userData.email,
+        password: userData.password,
+        role: userData.role,
+        username: userData.email.split('@')[0]
       });
     },
     onSuccess: () => {

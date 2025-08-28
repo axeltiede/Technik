@@ -47,13 +47,14 @@ export default function UsersPage() {
 
   const createUserMutation = useMutation({
     mutationFn: async (userData: typeof newUser) => {
-      return apiRequest('/api/users', 'POST', {
+      const response = await apiRequest('POST', '/api/users', {
         name: userData.name,
         email: userData.email,
         password: userData.password,
         role: userData.role,
         username: userData.email.split('@')[0]
-      });
+      }, authService.getAuthHeaders());
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/users'] });

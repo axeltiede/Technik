@@ -213,11 +213,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: user.id,
         name: user.name,
         initials: user.initials,
-        email: user.email
+        email: user.email,
+        role: user.role
       }));
       res.json(publicUsers);
     } catch (error) {
       res.status(500).json({ message: 'Failed to fetch users' });
+    }
+  });
+
+  app.post('/api/users', requireAuth, requireAdmin, async (req, res) => {
+    try {
+      const { name, email, password, role, username } = req.body;
+      
+      if (!name || !email || !password || !username) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      // Check if user already exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({ message: 'Benutzer existiert bereits' });
+      }
+
+      // Generate initials
+      const initials = name.split(' ')
+        .map((part: string) => part.charAt(0).toUpperCase())
+        .join('')
+        .substring(0, 2);
+
+      const newUser = await storage.createUser({
+        username,
+        password,
+        name,
+        email,
+        role: role || 'viewer',
+        initials
+      });
+
+      res.status(201).json({
+        id: newUser.id,
+        name: newUser.name,
+        initials: newUser.initials,
+        email: newUser.email,
+        role: newUser.role
+      });
+    } catch (error) {
+      res.status(500).json({ message: 'Failed to create user' });
     }
   });
 

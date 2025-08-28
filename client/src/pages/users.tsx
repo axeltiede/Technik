@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Users, Search, Plus, Mail, Crown, User, ArrowLeft } from "lucide-react"
 import { authService } from "@/lib/auth";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface User {
   id: string;
@@ -30,6 +31,7 @@ export default function UsersPage() {
     role: "viewer"
   });
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -51,6 +53,42 @@ export default function UsersPage() {
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const createUserMutation = useMutation({
+    mutationFn: async (userData: typeof newUser) => {
+      return apiRequest('/api/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: userData.name,
+          email: userData.email,
+          password: userData.password,
+          role: userData.role,
+          username: userData.email.split('@')[0]
+        })
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      toast({
+        title: "Benutzer erstellt",
+        description: `${newUser.name} wurde erfolgreich hinzugefügt.`,
+      });
+      setShowAddUser(false);
+      setNewUser({
+        name: "",
+        email: "",
+        password: "",
+        role: "viewer"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Fehler",
+        description: "Benutzer konnte nicht erstellt werden.",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleAddUser = async () => {
     if (!newUser.name || !newUser.email || !newUser.password) {
       toast({
@@ -61,27 +99,7 @@ export default function UsersPage() {
       return;
     }
 
-    try {
-      // Hier würde normalerweise ein API-Call zur Benutzererstellung gemacht
-      toast({
-        title: "Benutzer erstellt",
-        description: `${newUser.name} wurde erfolgreich hinzugefügt.`,
-      });
-      
-      setShowAddUser(false);
-      setNewUser({
-        name: "",
-        email: "",
-        password: "",
-        role: "viewer"
-      });
-    } catch (error) {
-      toast({
-        title: "Fehler",
-        description: "Benutzer konnte nicht erstellt werden.",
-        variant: "destructive"
-      });
-    }
+    createUserMutation.mutate(newUser);
   };
 
   if (isLoading) {
@@ -257,11 +275,18 @@ export default function UsersPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddUser(false)}>
+            <Button 
+              variant="outline" 
+              onClick={() => setShowAddUser(false)}
+              disabled={createUserMutation.isPending}
+            >
               Abbrechen
             </Button>
-            <Button onClick={handleAddUser}>
-              Benutzer erstellen
+            <Button 
+              onClick={handleAddUser}
+              disabled={createUserMutation.isPending}
+            >
+              {createUserMutation.isPending ? "Erstelle..." : "Benutzer erstellen"}
             </Button>
           </DialogFooter>
         </DialogContent>

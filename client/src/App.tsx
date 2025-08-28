@@ -69,7 +69,8 @@ function LoginPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin"
+                placeholder="
+              "
                 required
                 data-testid="input-username"
                 className="text-base" // Prevent zoom on iOS
@@ -81,7 +82,7 @@ function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="admin123"
+                placeholder=""
                 required
                 data-testid="input-password"
                 className="text-base" // Prevent zoom on iOS
@@ -97,7 +98,9 @@ function LoginPage() {
             </Button>
           </form>
           <div className="mt-4 p-3 bg-muted/50 rounded-md">
-            <p className="text-xs text-muted-foreground 
+            <p className="text-xs text-muted-foreground font-medium mb-2">:</p>
+            <div className="space-y-1 text-xs text-muted-foreground">
+ 
             </div>
           </div>
         </CardContent>

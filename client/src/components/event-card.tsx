@@ -40,36 +40,36 @@ export function EventCard({ event, isAdmin, onEdit, onDelete, onView }: EventCar
 
   return (
     <Card className="event-card bg-card border border-border rounded-lg shadow-sm overflow-hidden">
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between mb-4">
-          <div className="flex-1">
-            <div className="flex items-center mb-2">
-              <h3 className="text-lg font-semibold text-foreground mr-2">
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center mb-2 gap-2">
+              <h3 className="text-base sm:text-lg font-semibold text-foreground mr-2 truncate">
                 {event.title}
               </h3>
-              <Badge variant={statusConfig.variant}>
+              <Badge variant={statusConfig.variant} className="self-start sm:self-auto">
                 {statusConfig.label}
               </Badge>
             </div>
             
             {event.description && (
-              <p className="text-sm text-muted-foreground mb-4">
+              <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
                 {event.description}
               </p>
             )}
             
             <div className="space-y-2 mb-4">
               <div className="flex items-center text-sm text-muted-foreground">
-                <Calendar className="mr-2 w-4 h-4" />
-                <span>{formatDate(event.date)}</span>
+                <Calendar className="mr-2 w-4 h-4 flex-shrink-0" />
+                <span className="truncate">{formatDate(event.date)}</span>
               </div>
               <div className="flex items-center text-sm text-muted-foreground">
-                <Clock className="mr-2 w-4 h-4" />
-                <span>{formatTimeRange(event.startTime, event.endTime)}</span>
+                <Clock className="mr-2 w-4 h-4 flex-shrink-0" />
+                <span className="truncate">{formatTimeRange(event.startTime, event.endTime || undefined)}</span>
               </div>
               <div className="flex items-center text-sm text-muted-foreground">
-                <MapPin className="mr-2 w-4 h-4" />
-                <span>{event.location}</span>
+                <MapPin className="mr-2 w-4 h-4 flex-shrink-0" />
+                <span className="truncate">{event.location}</span>
               </div>
             </div>
             
@@ -81,16 +81,16 @@ export function EventCard({ event, isAdmin, onEdit, onDelete, onView }: EventCar
                 </h4>
                 <div className="space-y-2">
                   {event.tasks.slice(0, 2).map((task) => (
-                    <div key={task.id} className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">{task.title}</span>
+                    <div key={task.id} className="flex items-center justify-between text-sm gap-2">
+                      <span className="text-muted-foreground truncate flex-1 min-w-0">{task.title}</span>
                       {task.assignedUser && (
-                        <div className="flex items-center">
-                          <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center mr-2">
+                        <div className="flex items-center flex-shrink-0">
+                          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-primary/10 rounded-full flex items-center justify-center mr-1 sm:mr-2">
                             <span className="text-xs text-primary font-medium">
                               {task.assignedUser.initials}
                             </span>
                           </div>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-xs text-muted-foreground hidden sm:inline truncate">
                             {task.assignedUser.name}
                           </span>
                         </div>
@@ -120,7 +120,7 @@ export function EventCard({ event, isAdmin, onEdit, onDelete, onView }: EventCar
           </Button>
           
           {isAdmin && (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 sm:space-x-2">
               <Button 
                 variant="ghost"
                 size="sm"

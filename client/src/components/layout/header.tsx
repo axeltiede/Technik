@@ -1,26 +1,19 @@
 import { Button } from "@/components/ui/button";
-import { Menu, Plus, Search, Bell } from "lucide-react";
+import { Plus, Search, Bell, Calendar } from "lucide-react";
 
 interface HeaderProps {
   user: any;
   onNewEvent: () => void;
-  onToggleMobileMenu?: () => void;
 }
 
-export function Header({ user, onNewEvent, onToggleMobileMenu }: HeaderProps) {
+export function Header({ user, onNewEvent }: HeaderProps) {
   return (
     <header className="bg-card border-b border-border">
-      <div className="px-6 py-4 flex items-center justify-between">
+      <div className="px-4 sm:px-6 py-4 flex items-center justify-between">
         <div className="flex items-center">
-          <button 
-            className="md:hidden p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted"
-            onClick={onToggleMobileMenu}
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div className="md:hidden ml-3 flex items-center">
+          <div className="md:hidden flex items-center">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <Plus className="text-primary-foreground w-4 h-4" />
+              <Calendar className="text-primary-foreground w-4 h-4" />
             </div>
             <h1 className="ml-2 text-lg font-semibold text-foreground">TechEvents</h1>
           </div>
@@ -31,19 +24,19 @@ export function Header({ user, onNewEvent, onToggleMobileMenu }: HeaderProps) {
         </div>
         
         {/* Admin Actions */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-4">
           {user.role === 'admin' && (
             <Button 
               onClick={onNewEvent}
-              className="admin-action bg-primary text-primary-foreground px-4 py-2 rounded-md text-sm font-medium shadow-sm hover:shadow-md flex items-center"
+              className="admin-action bg-primary text-primary-foreground px-3 sm:px-4 py-2 rounded-md text-sm font-medium shadow-sm hover:shadow-md flex items-center"
               data-testid="button-new-event"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              Neue Veranstaltung
+              <Plus className="w-4 h-4 sm:mr-2" />
+              <span className="hidden sm:inline">Neue Veranstaltung</span>
             </Button>
           )}
           
-          <div className="flex items-center space-x-2">
+          <div className="hidden sm:flex items-center space-x-2">
             <Button variant="ghost" size="sm">
               <Search className="w-4 h-4" />
             </Button>

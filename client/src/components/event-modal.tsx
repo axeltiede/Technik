@@ -100,16 +100,16 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto w-[95vw] sm:w-auto mx-4 sm:mx-0">
         <DialogHeader>
-          <DialogTitle>
+          <DialogTitle className="text-lg sm:text-xl">
             {event ? "Veranstaltung bearbeiten" : "Neue Veranstaltung erstellen"}
           </DialogTitle>
         </DialogHeader>
         
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="md:col-span-2">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+            <div className="sm:col-span-2">
               <Label htmlFor="title">
                 Titel <span className="text-destructive">*</span>
               </Label>
@@ -124,7 +124,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               />
             </div>
             
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Label htmlFor="description">Beschreibung</Label>
               <Textarea
                 id="description"
@@ -136,7 +136,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               />
             </div>
             
-            <div>
+            <div className="sm:col-span-1">
               <Label htmlFor="date">
                 Datum <span className="text-destructive">*</span>
               </Label>
@@ -150,9 +150,9 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               />
             </div>
             
-            <div>
+            <div className="sm:col-span-1">
               <Label>Uhrzeit <span className="text-destructive">*</span></Label>
-              <div className="flex space-x-2">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-1">
                 <Input
                   type="time"
                   value={formData.startTime}
@@ -161,7 +161,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
                   required
                   data-testid="input-event-start-time"
                 />
-                <span className="px-2 py-2 text-muted-foreground">bis</span>
+                <span className="px-2 py-2 text-muted-foreground text-center sm:text-left">bis</span>
                 <Input
                   type="time"
                   value={formData.endTime}
@@ -172,7 +172,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               </div>
             </div>
             
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Label htmlFor="location">
                 Ort <span className="text-destructive">*</span>
               </Label>
@@ -187,7 +187,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               />
             </div>
             
-            <div className="md:col-span-2">
+            <div className="sm:col-span-2">
               <Label htmlFor="status">Status</Label>
               <Select 
                 value={formData.status} 
@@ -207,12 +207,12 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
           </div>
           
           {/* Task Assignment Section */}
-          <div className="border-t border-border pt-6">
-            <h3 className="text-lg font-medium text-foreground mb-4">Aufgaben zuweisen</h3>
+          <div className="border-t border-border pt-4 sm:pt-6">
+            <h3 className="text-base sm:text-lg font-medium text-foreground mb-4">Aufgaben zuweisen</h3>
             
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {tasks.map((task, index) => (
-                <div key={index} className="flex items-center space-x-4 p-3 bg-muted/50 rounded-md">
+                <div key={index} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 p-3 bg-muted/50 rounded-md">
                   <Input
                     type="text"
                     placeholder="Aufgabe beschreiben..."
@@ -221,31 +221,33 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
                     className="flex-1 text-sm"
                     data-testid={`input-task-title-${index}`}
                   />
-                  <Select 
-                    value={task.assignedUserId} 
-                    onValueChange={(value) => updateTask(index, "assignedUserId", value)}
-                  >
-                    <SelectTrigger className="w-48" data-testid={`select-task-user-${index}`}>
-                      <SelectValue placeholder="Benutzer auswählen" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {users.map((user) => (
-                        <SelectItem key={user.id} value={user.id}>
-                          {user.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <Button 
-                    type="button" 
-                    variant="ghost"
-                    size="sm"
-                    className="p-2 text-destructive hover:bg-destructive/10"
-                    onClick={() => removeTask(index)}
-                    data-testid={`button-remove-task-${index}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Select 
+                      value={task.assignedUserId} 
+                      onValueChange={(value) => updateTask(index, "assignedUserId", value)}
+                    >
+                      <SelectTrigger className="w-full sm:w-48" data-testid={`select-task-user-${index}`}>
+                        <SelectValue placeholder="Benutzer auswählen" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {users.map((user) => (
+                          <SelectItem key={user.id} value={user.id}>
+                            {user.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button 
+                      type="button" 
+                      variant="ghost"
+                      size="sm"
+                      className="p-2 text-destructive hover:bg-destructive/10 flex-shrink-0"
+                      onClick={() => removeTask(index)}
+                      data-testid={`button-remove-task-${index}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
                 </div>
               ))}
               
@@ -262,12 +264,13 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
             </div>
           </div>
           
-          <div className="flex items-center justify-end space-x-4 pt-6 border-t border-border">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-4 pt-4 sm:pt-6 border-t border-border">
             <Button 
               type="button" 
               variant="outline"
               onClick={onClose}
               data-testid="button-cancel-event"
+              className="order-2 sm:order-1"
             >
               Abbrechen
             </Button>
@@ -275,6 +278,7 @@ export function EventModal({ isOpen, onClose, onSubmit, event, isLoading }: Even
               type="submit" 
               disabled={isLoading}
               data-testid="button-submit-event"
+              className="order-1 sm:order-2"
             >
               {isLoading ? "Wird gespeichert..." : (event ? "Aktualisieren" : "Erstellen")}
             </Button>

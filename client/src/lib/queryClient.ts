@@ -11,10 +11,14 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
+  headers?: Record<string, string>
 ): Promise<Response> {
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: {
+      ...(data ? { "Content-Type": "application/json" } : {}),
+      ...headers
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -26,11 +30,16 @@ export async function apiRequest(
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
   on401: UnauthorizedBehavior;
+  headers?: Record<string, string>;
 }) => QueryFunction<T> =
-  ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
+  ({ on401: unauthorizedBehavior, headers }) =>
+  async ({ queryKey, meta }) => {
     const res = await fetch(queryKey.join("/") as string, {
       credentials: "include",
+      headers: {
+        ...headers,
+        ...(meta?.headers as Record<string, string> || {})
+      }
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

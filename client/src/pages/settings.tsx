@@ -7,8 +7,9 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Settings, User, Bell, Shield, Database, Save, Download, Upload } from "lucide-react";
+import { Settings, User, Bell, Shield, Database, Save, Download, Upload, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -42,13 +43,23 @@ export default function SettingsPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-foreground flex items-center">
-          <Settings className="mr-3 h-7 w-7" />
-          Einstellungen
-        </h1>
-        <p className="text-muted-foreground">
-          Verwalten Sie Ihre Kontoeinstellungen und Systemkonfiguration
-        </p>
+        <div className="flex items-center mb-4">
+          <Link href="/events">
+            <Button variant="ghost" size="sm" className="mr-4">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Zurück
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-foreground flex items-center">
+              <Settings className="mr-3 h-7 w-7" />
+              Einstellungen
+            </h1>
+            <p className="text-muted-foreground">
+              Verwalten Sie Ihre Kontoeinstellungen und Systemkonfiguration
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-6 max-w-4xl">

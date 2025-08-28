@@ -4,8 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BarChart3, Calendar, Users, CheckCircle, Clock, AlertCircle, Download, TrendingUp } from "lucide-react";
+import { BarChart3, Calendar, Users, CheckCircle, Clock, AlertCircle, Download, TrendingUp, ArrowLeft } from "lucide-react";
 import { authService } from "@/lib/auth";
+import { Link } from "wouter";
 
 interface Event {
   id: string;
@@ -80,8 +81,14 @@ export default function ReportsPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
+        <div className="flex items-center mb-4">
+          <Link href="/events">
+            <Button variant="ghost" size="sm" className="mr-4">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Zurück
+            </Button>
+          </Link>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold text-foreground flex items-center">
               <BarChart3 className="mr-3 h-7 w-7" />
               Berichte

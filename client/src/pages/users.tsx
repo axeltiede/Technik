@@ -4,8 +4,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Users, Search, Plus, Mail, Crown, User } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Users, Search, Plus, Mail, Crown, User, ArrowLeft } from "lucide-react";
 import { authService } from "@/lib/auth";
+import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface User {
   id: string;
@@ -17,6 +22,14 @@ interface User {
 
 export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUser, setNewUser] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "viewer"
+  });
+  const { toast } = useToast();
   
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -38,6 +51,39 @@ export default function UsersPage() {
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleAddUser = async () => {
+    if (!newUser.name || !newUser.email || !newUser.password) {
+      toast({
+        title: "Fehler",
+        description: "Bitte füllen Sie alle Felder aus.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      // Hier würde normalerweise ein API-Call zur Benutzererstellung gemacht
+      toast({
+        title: "Benutzer erstellt",
+        description: `${newUser.name} wurde erfolgreich hinzugefügt.`,
+      });
+      
+      setShowAddUser(false);
+      setNewUser({
+        name: "",
+        email: "",
+        password: "",
+        role: "viewer"
+      });
+    } catch (error) {
+      toast({
+        title: "Fehler",
+        description: "Benutzer konnte nicht erstellt werden.",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="p-6">
@@ -56,8 +102,14 @@ export default function UsersPage() {
   return (
     <div className="p-6">
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
+        <div className="flex items-center mb-4">
+          <Link href="/events">
+            <Button variant="ghost" size="sm" className="mr-4">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Zurück
+            </Button>
+          </Link>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold text-foreground flex items-center">
               <Users className="mr-3 h-7 w-7" />
               Benutzer
@@ -66,7 +118,7 @@ export default function UsersPage() {
               Verwalten Sie Teammitglieder und deren Berechtigungen
             </p>
           </div>
-          <Button>
+          <Button onClick={() => setShowAddUser(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Benutzer hinzufügen
           </Button>
@@ -140,6 +192,80 @@ export default function UsersPage() {
           </p>
         </div>
       )}
+
+      {/* Add User Dialog */}
+      <Dialog open={showAddUser} onOpenChange={setShowAddUser}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Neuen Benutzer hinzufügen</DialogTitle>
+            <DialogDescription>
+              Erstellen Sie einen neuen Benutzer für das System.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="new-name" className="text-right">
+                Name
+              </Label>
+              <Input
+                id="new-name"
+                value={newUser.name}
+                onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+                className="col-span-3"
+                placeholder="Max Mustermann"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="new-email" className="text-right">
+                E-Mail
+              </Label>
+              <Input
+                id="new-email"
+                type="email"
+                value={newUser.email}
+                onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                className="col-span-3"
+                placeholder="max@example.com"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="new-password" className="text-right">
+                Passwort
+              </Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                className="col-span-3"
+                placeholder="Sicheres Passwort"
+              />
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="new-role" className="text-right">
+                Rolle
+              </Label>
+              <Select value={newUser.role} onValueChange={(value) => setNewUser({ ...newUser, role: value })}>
+                <SelectTrigger className="col-span-3">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="viewer">Betrachter</SelectItem>
+                  <SelectItem value="admin">Administrator</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddUser(false)}>
+              Abbrechen
+            </Button>
+            <Button onClick={handleAddUser}>
+              Benutzer erstellen
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

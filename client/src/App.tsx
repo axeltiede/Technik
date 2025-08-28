@@ -97,10 +97,7 @@ function LoginPage() {
             </Button>
           </form>
           <div className="mt-4 p-3 bg-muted/50 rounded-md">
-            <p className="text-xs text-muted-foreground font-medium mb-2">Demo-Zugangsdaten:</p>
-            <div className="space-y-1 text-xs text-muted-foreground">
-              <p><span className="font-medium">Admin:</span> admin / admin123</p>
-              <p><span className="font-medium">Viewer:</span> tklein / user123</p>
+            <p className="text-xs text-muted-foreground 
             </div>
           </div>
         </CardContent>

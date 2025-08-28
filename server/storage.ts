@@ -44,11 +44,11 @@ export class MemStorage implements IStorage {
     // Create initial admin user
     const adminUser: User = {
       id: randomUUID(),
-      username: "admin",
-      password: "admin123", // In production, this should be hashed
+      username: "Alex",
+      password: "Alex2", // In production, this should be hashed
       role: "admin",
-      name: "Jan Müller",
-      email: "admin@techevents.de",
+      name: "Alex",
+      email: "alexanderhoehne10@gmail.com",
       initials: "JM"
     };
     this.users.set(adminUser.id, adminUser);
@@ -57,38 +57,38 @@ export class MemStorage implements IStorage {
     const users: User[] = [
       {
         id: randomUUID(),
-        username: "tklein",
-        password: "user123",
+        username: "Lasse",
+        password: "Lassebego1",
         role: "viewer",
-        name: "T. Klein",
+        name: "Lasse",
         email: "t.klein@techevents.de",
         initials: "TK"
       },
       {
         id: randomUUID(),
-        username: "mschmidt",
-        password: "user123",
+        username: "Thomas",
+        password: "Thomasneitzel2",
         role: "viewer",
-        name: "M. Schmidt",
-        email: "m.schmidt@techevents.de",
-        initials: "MS"
+        name: "Thomas",
+        email: "/",
+        initials: "TN"
       },
       {
         id: randomUUID(),
-        username: "lweber",
-        password: "user123",
+        username: "Santiago",
+        password: "santi3",
         role: "viewer",
-        name: "L. Weber",
-        email: "l.weber@techevents.de",
-        initials: "LW"
+        name: "Santiago",
+        email: "/",
+        initials: "SB"
       },
       {
         id: randomUUID(),
-        username: "ahoffmann",
-        password: "user123",
+        username: "Alex",
+        password: "Axel1",
         role: "viewer",
-        name: "A. Hoffmann",
-        email: "a.hoffmann@techevents.de",
+        name: "Alexander",
+        email: "/",
         initials: "AH"
       }
     ];
